@@ -39,8 +39,10 @@ class PubSubTaskQueue:
     Uses the feature flag for the queue size limit if its enabled.
     Otherwise returns the default target size.
     """
-    return get_max_size_for_queue(self.default_target_size,
-                                  self.target_size_flag)
+    flag = self.target_size_flag
+    if flag.enabled and flag.content is not None:
+      return int(flag.content)
+    return self.default_target_size
 
 
 # Default target size for the preprocess queue.
@@ -76,7 +78,7 @@ UTASK_MAIN_QUEUE = PubSubTaskQueue(
 SWARMING_UTASK_MAIN_QUEUE = PubSubTaskQueue(
     name=tasks.SWARMING_QUEUES[tasks.UTASK_MAIN_QUEUE],
     default_target_size=SWARMING_UTASK_MAIN_QUEUE_LIMIT_DEFAULT,
-    target_size_flag=FeatureFlags.SWARMING_MAX_PENDING_TASKS,
+    target_size_flag=FeatureFlags.SWARMING_UTASK_MAIN_QUEUE_SIZE_LIMIT,
 )
 
 
