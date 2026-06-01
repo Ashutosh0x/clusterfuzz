@@ -39,10 +39,10 @@ class PubSubTaskQueue:
     Uses the feature flag for the queue size limit if its enabled.
     Otherwise returns the default target size.
     """
-    flag = self.target_size_flag
-    if flag.enabled and flag.content is not None:
-      return int(flag.content)
-    return self.default_target_size
+    return get_max_size_for_queue(
+        self.default_target_size,
+        self.target_size_flag,
+    )
 
 
 # Default target size for the preprocess queue.
